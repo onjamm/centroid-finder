@@ -10,10 +10,12 @@ import { runJob } from '../lib/jobRunner.js';
  * Creates the process router wired to a specific job store.
  *
  * @param {{ saveJob, getJob, updateJob }} store
- * @param {{ maxConcurrent?: number }} [opts] - override the concurrent-job cap (default: config value)
+ * @param {{ maxConcurrent?: number, spawnFn?: Function }} [opts]
+ *   maxConcurrent overrides the concurrent-job cap (default: config value);
+ *   spawnFn is passed to runJob so tests can run without Java.
  * @returns {import('express').Router}
  */
-export function createProcessRouter(store, { maxConcurrent = config.maxConcurrentJobs } = {}) {
+export function createProcessRouter(store, { maxConcurrent = config.maxConcurrentJobs, spawnFn } = {}) {
   const router = Router();
   let activeJobs = 0;
 
@@ -96,6 +98,7 @@ export function createProcessRouter(store, { maxConcurrent = config.maxConcurren
         targetColor,
         threshold,
         updateJob: updateJobTracked,
+        ...(spawnFn && { spawnFn }),
       });
 
       res.status(202).json({ jobId });
