@@ -10,10 +10,12 @@ import { runJob } from '../lib/jobRunner.js';
  * Creates the process router wired to a specific job store.
  *
  * @param {{ saveJob, getJob, updateJob }} store
+ * @param {{ maxConcurrent?: number }} [opts] - override the concurrent-job cap (default: config value)
  * @returns {import('express').Router}
  */
-export function createProcessRouter(store) {
+export function createProcessRouter(store, { maxConcurrent = config.maxConcurrentJobs } = {}) {
   const router = Router();
+  let activeJobs = 0;
 
   /**
    * POST /process/:filename?targetColor=RRGGBB&threshold=N
@@ -32,6 +34,10 @@ export function createProcessRouter(store) {
   router.post('/process/:filename', async (req, res) => {
     const { filename } = req.params;
     const { targetColor, threshold } = req.query;
+
+    if (activeJobs >= maxConcurrent) {
+      return res.status(429).json({ error: 'Too many jobs running, try again shortly' });
+    }
 
     if (!targetColor || !threshold) {
       return res.status(400).json({ error: 'Missing targetColor or threshold query parameter.' });
@@ -63,6 +69,16 @@ export function createProcessRouter(store) {
         createdAt: new Date().toISOString(),
       });
 
+      activeJobs++;
+      // Wrap updateJob so the counter decrements when the job reaches a final status
+      const updateJobTracked = async (id, changes) => {
+        const result = await store.updateJob(id, changes);
+        if (changes.status === 'done' || changes.status === 'error') {
+          activeJobs--;
+        }
+        return result;
+      };
+
       runJob({
         jobId,
         jarPath: config.jarPath,
@@ -70,7 +86,7 @@ export function createProcessRouter(store) {
         outputPath,
         targetColor,
         threshold,
-        updateJob: store.updateJob,
+        updateJob: updateJobTracked,
       });
 
       res.status(202).json({ jobId });
