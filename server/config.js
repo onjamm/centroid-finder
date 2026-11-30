@@ -26,4 +26,7 @@ export const config = {
   resultsDir: fromRoot(process.env.RESULTS_DIR || 'results'),
   jobsDir: fromRoot(process.env.JOBS_DIR || 'jobs'),
   jarPath: fromRoot(process.env.JAR_PATH || 'processor/target/videoprocessor.jar'),
+  maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 200,
+  supabaseUrl: process.env.SUPABASE_URL || null,
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || null,
 };
