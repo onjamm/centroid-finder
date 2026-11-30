@@ -149,3 +149,27 @@ test('the slot opens again after a job errors', async () => {
   assert.equal(r2.status, 202);
   assert.equal(r3.status, 429);
 });
+
+test('a failed job start gives its slot back instead of leaking it', async () => {
+  const store = createFileJobStore({ jobsDir });
+  await writeFile(path.join(videosDir, 'leak.mp4'), 'fake');
+  let failNext = true;
+  const flakyStore = {
+    ...store,
+    saveJob: async (job) => {
+      if (failNext) {
+        failNext = false;
+        throw new Error('disk full');
+      }
+      return store.saveJob(job);
+    },
+  };
+  const app = makeApp(flakyStore, { maxConcurrent: 1 });
+
+  const failed = await supertest(app).post('/process/leak.mp4?targetColor=ff0000&threshold=50');
+  assert.equal(failed.status, 500);
+
+  // With the leak this would be 429 forever, because the cap is 1.
+  const retry = await supertest(app).post('/process/leak.mp4?targetColor=ff0000&threshold=50');
+  assert.equal(retry.status, 202);
+});
