@@ -13,6 +13,7 @@ import { createOptionalAuth } from './lib/auth.js';
 import videosRouter from './routes/videos.js';
 import thumbnailRouter from './routes/thumbnail.js';
 import { createProcessRouter } from './routes/process.js';
+import uploadRouter from './routes/upload.js';
 import { createJobsRouter } from './routes/jobs.js';
 
 /**
@@ -35,6 +36,7 @@ export function createApp({ store, verifyToken } = {}) {
   app.use(videosRouter);
   app.use(thumbnailRouter);
   app.use(createProcessRouter(jobStore));
+  app.use(uploadRouter);
   app.use(createJobsRouter(jobStore));
 
   return app;
