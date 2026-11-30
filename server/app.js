@@ -12,6 +12,7 @@ import { createFileJobStore } from './lib/jobStore.js';
 import videosRouter from './routes/videos.js';
 import thumbnailRouter from './routes/thumbnail.js';
 import { createProcessRouter } from './routes/process.js';
+import uploadRouter from './routes/upload.js';
 
 /**
  * @param {{ store?: object }} [opts]
@@ -28,6 +29,7 @@ export function createApp({ store } = {}) {
   app.use(videosRouter);
   app.use(thumbnailRouter);
   app.use(createProcessRouter(jobStore));
+  app.use(uploadRouter);
 
   return app;
 }
