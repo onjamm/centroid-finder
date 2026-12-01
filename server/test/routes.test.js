@@ -21,7 +21,8 @@ await writeFile(join(videosDir, 'test.mp4'), '');
 // Dynamic import so config.js reads our env vars above.
 const { default: app } = await import('../app.js');
 const { default: supertest } = await import('supertest');
-const request = supertest(app);
+// An agent keeps cookies between calls, like a browser, so the sid cookie sticks.
+const request = supertest.agent(app);
 
 after(async () => {
   await rm(videosDir, { recursive: true, force: true });
@@ -125,4 +126,14 @@ test('GET /process status returns processing or error after POST', async () => {
   const statusRes = await request.get(`/process/${jobId}/status`);
   assert.equal(statusRes.status, 200);
   assert.ok(['processing', 'error'].includes(statusRes.body.status));
+});
+
+test('GET /process status returns 404 for a different session', async () => {
+  const postRes = await request.post('/process/test.mp4?targetColor=570D0E&threshold=35');
+  assert.equal(postRes.status, 202);
+
+  // A fresh client has no sid cookie, so it is a different session.
+  const stranger = await supertest(app).get(`/process/${postRes.body.jobId}/status`);
+  assert.equal(stranger.status, 404);
+  assert.equal(stranger.body.error, 'Job ID not found');
 });
