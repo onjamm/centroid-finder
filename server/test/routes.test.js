@@ -14,6 +14,9 @@ process.env.VIDEOS_DIR = videosDir;
 process.env.RESULTS_DIR = resultsDir;
 process.env.JOBS_DIR = jobsDir;
 process.env.JAR_PATH = '/nonexistent/videoprocessor.jar';
+// Each POST /process starts a job that holds a slot until its spawn error lands, so a
+// low cap makes later tests flaky with 429. These tests are not about the cap.
+process.env.MAX_CONCURRENT_JOBS = '50';
 
 // Touch a dummy video file so the videos endpoint and existence checks work.
 await writeFile(join(videosDir, 'test.mp4'), '');
