@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFeatureFlags } from '../lib/features.js';
+// FEATURES is read once when the module loads, so set it before importing.
+process.env.FEATURES = 'Modes, depth3d';
+const { isEnabled, parseFeatureFlags } = await import('../lib/features.js');
 
 test('parseFeatureFlags returns empty set for undefined', () => {
   assert.deepEqual(parseFeatureFlags(undefined), new Set());
@@ -32,4 +34,13 @@ test('parseFeatureFlags ignores empty segments from trailing commas', () => {
 
 test('parseFeatureFlags returns empty set for non-string input', () => {
   assert.deepEqual(parseFeatureFlags(42), new Set());
+});
+
+test('isEnabled is true for flags listed in FEATURES, ignoring case and spaces', () => {
+  assert.equal(isEnabled('modes'), true);
+  assert.equal(isEnabled(' DEPTH3D '), true);
+});
+
+test('isEnabled is false for a flag that is not listed', () => {
+  assert.equal(isEnabled('live'), false);
 });

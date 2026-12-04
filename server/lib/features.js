@@ -10,6 +10,10 @@
  *   if (isEnabled('modes')) { ... }
  */
 
+// Loads the repo-root .env first (config.js does it on import), so FEATURES set there is
+// seen when the flags are read below. Without this import the order of imports decides.
+import '../config.js';
+
 /**
  * Parses a comma-separated feature-flag string into a Set of lowercase names.
  *
@@ -32,5 +36,5 @@ const _enabled = parseFeatureFlags(process.env.FEATURES);
  * @returns {boolean}
  */
 export function isEnabled(name) {
-  return _enabled.has(name.toLowerCase());
+  return _enabled.has(String(name).trim().toLowerCase());
 }
