@@ -46,7 +46,8 @@ export function createApp({ store } = {}) {
   // React Router can handle client-side navigation.
   if (existsSync(config.frontendDist)) {
     app.use(express.static(config.frontendDist));
-    app.get('*', (req, res) => {
+    // Express 5 needs a named wildcard: a bare '*' throws at startup.
+    app.get('/{*splat}', (req, res) => {
       res.sendFile(path.join(config.frontendDist, 'index.html'));
     });
   }
