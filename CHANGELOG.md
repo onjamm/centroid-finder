@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `docs/deploy.md`: hosting guide covering local Docker, Cloudflare Quick Tunnel and Hugging Face Spaces.
 - `server/lib/modes.js`: mode catalog with `getModes()` and `getMode(id)`; `GET /api/modes` returns the catalog (hidden behind the `modes` feature flag).
 - `POST /process` accepts an optional `mode` query param (behind the `modes` flag); `mode=color` works like today; `mode=click` takes a `box=x,y,w,h` param instead of `targetColor`/`threshold`. Jobs store their mode; results for modes are `{ tracks, summary }` objects.
+- `YuNetFaceDetector` (OpenCV `FaceDetectorYN`, MIT-licensed YuNet model) and `processor/scripts/download-models.sh`, which downloads the model into `processor/models/` and checks its SHA-256. The model is never committed. CI and the Docker image run the script. The `--mode faces` flag follows once Motion mode (#44) is merged.
 
 ### Changed
 - CI now also runs on pull requests into and pushes to the `next` integration branch.
