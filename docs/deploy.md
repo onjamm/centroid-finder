@@ -159,15 +159,12 @@ pinned: false
 
 ### Persistent storage on Spaces
 
-Hugging Face's free tier has an **ephemeral filesystem** — uploaded videos and
-job results are lost when the Space restarts. To keep data between restarts,
-mount a [Hugging Face Dataset](https://huggingface.co/docs/hub/spaces-storage)
-as a persistent volume:
-
-1. Create a private Dataset repo to store the data.
-2. In the Space settings, add a **Persistent storage** mount pointing at the
-   Dataset. Set the mount path to `/data`.
-3. Pass environment variables to point the app at `/data`:
+Hugging Face's free tier has an **ephemeral filesystem**: the 50 GB of disk is
+scratch space, so uploaded videos and job results are lost whenever the Space
+restarts. Persistent storage is a **paid upgrade** (at the time of writing,
+Small is 20 GB for about $5 a month; check the current prices in the Space's
+settings and on the [Spaces storage page](https://huggingface.co/docs/hub/spaces-storage)).
+It is mounted at `/data`. If you buy it, point the app at that folder:
 
 ```
 VIDEOS_DIR=/data/videos
@@ -175,8 +172,15 @@ RESULTS_DIR=/data/results
 JOBS_DIR=/data/jobs
 ```
 
-> Free persistent storage is limited to 50 GB. Processed CSVs are small;
-> uploaded videos are the main storage consumer.
+Without the upgrade, treat a free Space as a demo: upload a video, process it,
+download the CSV, and expect everything to be gone after a restart. Hugging
+Face also offers Storage Buckets as a way to keep data; they have not been tried
+with this app.
+
+> **Not tested:** the container runs as `root` in the Dockerfile. Hugging Face
+> Docker Spaces may run it as a different user, in which case the app could not
+> write to `videos/`, `results/` and `jobs/`. If uploads fail with a permission
+> error on a Space, that is the first thing to check.
 
 ---
 
