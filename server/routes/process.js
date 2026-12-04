@@ -8,6 +8,9 @@ import { runJob } from '../lib/jobRunner.js';
 import { isEnabled } from '../lib/features.js';
 import { getMode } from '../lib/modes.js';
 
+/** The modes that TrackingApp can run today; keep in step with the processor's --mode values. */
+const RUNNABLE_MODES = new Set(['color', 'click', 'motion']);
+
 /**
  * Creates the process router wired to a specific job store.
  *
@@ -54,6 +57,11 @@ export function createProcessRouter(store, {
       if (!getModeFn(mode)) {
         return res.status(400).json({ error: `Unknown mode: ${mode}` });
       }
+      // The catalog also lists modes whose processor support is still being built (faces). A job
+      // for one of those would start and then fail, so refuse it up front.
+      if (!RUNNABLE_MODES.has(mode)) {
+        return res.status(400).json({ error: `Mode "${mode}" is not available yet.` });
+      }
     }
 
     if (!isSafeFilename(filename)) {
@@ -68,6 +76,8 @@ export function createProcessRouter(store, {
       if (!isValidBox(box)) {
         return res.status(400).json({ error: 'Invalid box: must be x,y,w,h integers with positive w and h.' });
       }
+    } else if (mode === 'motion') {
+      // Motion has no settings. A color or box sent with it is simply not used.
     } else {
       // color mode (explicit or implicit) and no-mode: needs targetColor and threshold
       if (!targetColor || !threshold) {
