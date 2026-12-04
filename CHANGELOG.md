@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `ClickDetector` and `--mode click` for `TrackingApp`: tracks the object inside a bounding box drawn on the first frame using OpenCV CSRT; `--box x,y,w,h` replaces `--color`/`--threshold` for this mode.
 - `docs/deploy.md`: hosting guide covering local Docker, Cloudflare Quick Tunnel and Hugging Face Spaces.
 - `server/lib/modes.js`: mode catalog with `getModes()` and `getMode(id)`; `GET /api/modes` returns the catalog (hidden behind the `modes` feature flag).
+- Motion mode in `TrackingApp` (`--mode motion`, no other flags): finds moving objects with OpenCV's MOG2 background subtractor (already bundled with JavaCV) and follows them with a new `IouTracker`, so each moving object gets its own track id.
 
 ### Changed
 - CI now also runs on pull requests into and pushes to the `next` integration branch.
