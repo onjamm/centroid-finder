@@ -12,7 +12,6 @@ import { fileURLToPath } from 'url';
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url)) + '/..';
 const base = await mkdtemp(path.join(tmpdir(), 'cf-startup-'));
-const port = 4100 + Math.floor(Math.random() * 800);
 
 after(async () => {
   await rm(base, { recursive: true, force: true });
@@ -23,7 +22,7 @@ test('starting with missing data folders creates them and lists no videos', asyn
     cwd: serverDir,
     env: {
       ...process.env,
-      PORT: String(port),
+      PORT: '0',
       VIDEOS_DIR: path.join(base, 'videos'),
       RESULTS_DIR: path.join(base, 'results'),
       JOBS_DIR: path.join(base, 'jobs'),
@@ -31,10 +30,15 @@ test('starting with missing data folders creates them and lists no videos', asyn
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   try {
-    await new Promise((resolve, reject) => {
+    // Wait for the server to start and read the actual bound port from its log line.
+    // PORT=0 tells the OS to pick a free port; the server prints the real one.
+    const port = await new Promise((resolve, reject) => {
       child.on('error', reject);
       child.on('exit', (code) => reject(new Error(`server exited early with code ${code}`)));
-      child.stdout.on('data', (chunk) => { if (String(chunk).includes('Server running')) resolve(); });
+      child.stdout.on('data', (chunk) => {
+        const match = String(chunk).match(/Server running on port (\d+)/);
+        if (match) resolve(Number(match[1]));
+      });
     });
 
     const res = await fetch(`http://localhost:${port}/api/videos`);

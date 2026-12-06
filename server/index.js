@@ -13,6 +13,6 @@ const store = createFileJobStore({ jobsDir: config.jobsDir });
 await store.markStuckJobsAsError();
 
 const app = createApp({ store });
-app.listen(config.port, () => {
-  console.log(`Server running on port ${config.port}`);
+const server = app.listen(config.port, () => {
+  console.log(`Server running on port ${server.address().port}`);
 });
