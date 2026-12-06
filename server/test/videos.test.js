@@ -52,3 +52,8 @@ test('GET /videos/:filename does not return HTML for a missing file', async () =
     'should not return HTML for a missing video'
   );
 });
+
+test('GET /videos/ is not a missing-video 404, because the Video Chooser page lives at /videos', async () => {
+  const res = await supertest(createApp()).get('/videos/');
+  assert.ok(!res.body?.error, 'should fall through to the SPA fallback, not return the video 404 JSON');
+});
