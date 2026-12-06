@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- `processor/src/main/java/FrameRotation.java` and `FfmpegVideoFrameGrabber.java`: clips that carry a display rotation (iPhone portrait clips do) were processed sideways. JavaCV reports the rotation but does not apply it, so every mode saw a 1920x1080 landscape frame for a clip the thumbnail and browser show as 1080x1920, and tracked coordinates did not match the frame the user picked a color or box from. Each frame is now turned upright before it reaches any mode. Clips without a rotation are unchanged.
 - `GET /videos/:filename` now returns a `404 { error }` JSON response for a file that does not exist, instead of falling through to the SPA fallback and returning the app's HTML page. This was causing `<video>` elements and `fetch()` callers to receive HTML silently.
 
 ## [0.7.0] - 2026-12-04
