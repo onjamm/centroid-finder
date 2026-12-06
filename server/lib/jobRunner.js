@@ -10,7 +10,8 @@ import { access } from 'fs/promises';
  * TrackingApp is called with named flags and writes both a tracks CSV and a
  * summary JSON; the job result becomes `{ tracks, summary, annotated }` instead
  * of a plain CSV path. `annotated` is the served path of the annotated MP4, or
- * null when the processor did not write one (e.g. the video had no detections).
+ * null when the processor did not write one (it writes every sampled frame, with
+ * or without detections, so it only skips the file when no frame was sampled).
  *
  * @param {object}   opts
  * @param {string}   opts.jobId          - UUID for the job
