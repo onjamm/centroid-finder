@@ -81,7 +81,7 @@ export function createProcessRouter(store, {
         return res.status(400).json({ error: 'Invalid classes: must be a comma-separated list of COCO class names (letters, digits, spaces and hyphens only).' });
       }
       if (confidence !== undefined && !isValidConfidence(confidence)) {
-        return res.status(400).json({ error: 'Invalid confidence: must be a number between 0 and 1.' });
+        return res.status(400).json({ error: 'Invalid confidence: must be a number greater than 0 and at most 1.' });
       }
     } else if (mode === 'motion' || mode === 'faces') {
       // These modes have no settings. A color or box sent with them is simply not used.

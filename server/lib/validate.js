@@ -78,7 +78,9 @@ export function isValidClasses(classes) {
 }
 
 /**
- * Returns true if `confidence` is a string representing a number in [0, 1].
+ * Returns true if `confidence` is a string representing a number greater than 0 and at most 1.
+ * Zero is refused because the processor refuses it; catching it here gives an immediate 400
+ * instead of a job that starts and then fails.
  *
  * @param {unknown} confidence
  * @returns {boolean}
@@ -86,7 +88,7 @@ export function isValidClasses(classes) {
 export function isValidConfidence(confidence) {
   if (typeof confidence !== 'string') return false;
   const n = Number(confidence);
-  return !isNaN(n) && n >= 0 && n <= 1;
+  return !isNaN(n) && n > 0 && n <= 1;
 }
 
 /**
