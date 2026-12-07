@@ -82,8 +82,10 @@ export const COCO_CLASS_NAMES = new Set([
 
 /**
  * Returns true if `classes` is a non-empty comma-separated list of known COCO class names.
- * Names are matched case-insensitively and trimmed. Unknown names fail immediately so the
- * server returns 400 instead of starting a job that then fails in the processor.
+ * Names are matched like the processor matches them: trimmed, case-insensitive, and with an
+ * underscore or hyphen counting as a space (`Traffic_Light` and `traffic-light` are "traffic
+ * light"). Unknown names fail immediately so the server returns 400 instead of starting a job
+ * that then fails in the processor. The original text is what gets passed on, not the normalized one.
  *
  * @param {unknown} classes
  * @returns {boolean}
@@ -91,7 +93,7 @@ export const COCO_CLASS_NAMES = new Set([
 export function isValidClasses(classes) {
   if (typeof classes !== 'string' || classes.trim().length === 0) return false;
   return classes.split(',').every((c) => {
-    const name = c.trim().toLowerCase();
+    const name = c.trim().toLowerCase().replace(/[_-]/g, ' ');
     return name.length > 0 && COCO_CLASS_NAMES.has(name);
   });
 }
