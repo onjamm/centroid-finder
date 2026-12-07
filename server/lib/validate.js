@@ -64,17 +64,36 @@ export function isValidBox(box) {
   return nums[2] > 0 && nums[3] > 0;
 }
 
+/** The 80 COCO class names the RF-DETR model recognises. Must stay in sync with CocoClasses.java. */
+export const COCO_CLASS_NAMES = new Set([
+  'person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck',
+  'boat', 'traffic light', 'fire hydrant', 'stop sign', 'parking meter', 'bench',
+  'bird', 'cat', 'dog', 'horse', 'sheep', 'cow', 'elephant', 'bear',
+  'zebra', 'giraffe', 'backpack', 'umbrella', 'handbag', 'tie', 'suitcase',
+  'frisbee', 'skis', 'snowboard', 'sports ball', 'kite', 'baseball bat',
+  'baseball glove', 'skateboard', 'surfboard', 'tennis racket', 'bottle',
+  'wine glass', 'cup', 'fork', 'knife', 'spoon', 'bowl', 'banana', 'apple',
+  'sandwich', 'orange', 'broccoli', 'carrot', 'hot dog', 'pizza', 'donut',
+  'cake', 'chair', 'couch', 'potted plant', 'bed', 'dining table', 'toilet',
+  'tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone', 'microwave',
+  'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock', 'vase',
+  'scissors', 'teddy bear', 'hair drier', 'toothbrush',
+]);
+
 /**
- * Returns true if `classes` is a valid comma-separated list of COCO class name strings.
- * Each name must be non-empty and contain only letters, digits, spaces and hyphens.
- * Does not check whether the names are in the COCO catalog; the processor does that.
+ * Returns true if `classes` is a non-empty comma-separated list of known COCO class names.
+ * Names are matched case-insensitively and trimmed. Unknown names fail immediately so the
+ * server returns 400 instead of starting a job that then fails in the processor.
  *
  * @param {unknown} classes
  * @returns {boolean}
  */
 export function isValidClasses(classes) {
   if (typeof classes !== 'string' || classes.trim().length === 0) return false;
-  return classes.split(',').every((c) => /^[a-zA-Z0-9 -]+$/.test(c.trim()) && c.trim().length > 0);
+  return classes.split(',').every((c) => {
+    const name = c.trim().toLowerCase();
+    return name.length > 0 && COCO_CLASS_NAMES.has(name);
+  });
 }
 
 /**

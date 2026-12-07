@@ -192,6 +192,12 @@ test('isValidClasses rejects an empty list, an empty entry and characters outsid
   }
 });
 
+test('isValidClasses rejects class names not in the COCO catalog', () => {
+  assert.ok(!isValidClasses('dragon'));
+  assert.ok(!isValidClasses('person,dragon'));
+  assert.ok(!isValidClasses('unicorn,car'));
+});
+
 test('isValidClasses rejects non-string input, such as a repeated query parameter', () => {
   assert.ok(!isValidClasses(['person', 'car']));
   assert.ok(!isValidClasses(undefined));
